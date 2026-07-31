@@ -37,48 +37,61 @@ export function Philosophy() {
     // ctx.revert() would run too late and React would try to remove a node
     // GSAP had already relocated, throwing NotFoundError on removeChild.
     // useLayoutEffect cleanup runs synchronously in the correct order.
-    const ctx = gsap.context(() => {
-      const items = stepRefs.current.filter(Boolean) as HTMLDivElement[];
+    const mm = gsap.matchMedia();
 
-      gsap.set(items.slice(1), { opacity: 0.25 });
+    // Pinning is only enabled at lg+ (1024px). On phones, mobile browsers
+    // resize the viewport as the address bar hides/shows and touch scroll
+    // momentum fights GSAP's pin recalculation, which can leave the section
+    // stuck mid-pin. Below lg, the steps just render in normal document flow.
+    mm.add("(min-width: 1024px)", () => {
+      const ctx = gsap.context(() => {
+        const items = stepRefs.current.filter(Boolean) as HTMLDivElement[];
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: "top top",
-          end: "+=140%",
-          scrub: 0.6,
-          pin: true,
-          // The page-transition wrapper animates transform/filter, which makes it
-          // a new containing block for `position: fixed` descendants. Pin via
-          // transform instead so it isn't positioned relative to that ancestor.
-          pinType: "transform",
-        },
-      });
+        gsap.set(items.slice(1), { opacity: 0.25 });
 
-      items.forEach((item, i) => {
-        if (i === 0) return;
-        tl.to(
-          items[i - 1],
-          { opacity: 0.25, duration: 0.3 },
-          i * 0.6
-        ).to(
-          item,
-          { opacity: 1, duration: 0.3 },
-          i * 0.6
-        );
-      });
-    }, sectionRef);
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "+=140%",
+            scrub: 0.6,
+            pin: true,
+            // The page-transition wrapper animates transform/filter, which makes it
+            // a new containing block for `position: fixed` descendants. Pin via
+            // transform instead so it isn't positioned relative to that ancestor.
+            pinType: "transform",
+          },
+        });
 
-    return () => ctx.revert();
+        items.forEach((item, i) => {
+          if (i === 0) return;
+          tl.to(
+            items[i - 1],
+            { opacity: 0.25, duration: 0.3 },
+            i * 0.6
+          ).to(
+            item,
+            { opacity: 1, duration: 0.3 },
+            i * 0.6
+          );
+        });
+      }, sectionRef);
+
+      return () => ctx.revert();
+    });
+
+    return () => mm.revert();
   }, []);
 
   const image = img("rooftopCoastalDining", 1400, 78);
 
   return (
-    <section ref={sectionRef} className="relative h-[100svh] min-h-[600px] overflow-hidden bg-background">
-      <div className="mx-auto grid h-full max-w-7xl grid-cols-1 lg:grid-cols-2 items-center gap-10 px-6 lg:px-10">
-        <div className="relative order-2 lg:order-1 flex flex-col gap-10 py-16 lg:py-0">
+    <section
+      ref={sectionRef}
+      className="relative overflow-hidden bg-background lg:h-[100svh] lg:min-h-[600px]"
+    >
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-16 lg:h-full lg:grid-cols-2 lg:items-center lg:px-10 lg:py-0">
+        <div className="relative order-2 lg:order-1 flex flex-col gap-10">
           <span className="eyebrow">Our Philosophy</span>
           {steps.map((step, i) => (
             <div
