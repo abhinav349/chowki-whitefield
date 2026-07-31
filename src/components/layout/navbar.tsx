@@ -143,13 +143,16 @@ export function Navbar() {
           <div className="mt-auto px-6 py-8 border-t border-white/10 flex flex-col gap-4">
             <a
               href={siteConfig.phone.href}
+              onClick={() => setOpen(false)}
               className="flex items-center gap-2 text-foreground/80"
             >
               <Phone className="size-4" />
               {siteConfig.phone.display}
             </a>
             <Button asChild className="rounded-none w-full">
-              <Link href="/reservations">Reserve a Table</Link>
+              <Link href="/reservations" onClick={() => setOpen(false)}>
+                Reserve a Table
+              </Link>
             </Button>
           </div>
         </SheetContent>
